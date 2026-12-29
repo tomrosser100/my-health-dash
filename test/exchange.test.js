@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { MUSCLES, TIME_ZONE } from '../app/config.js';
-import { parseReply, pendingPrompt } from '../app/exchange.js';
+import { looksLikeReply, parseReply, pendingPrompt } from '../app/exchange.js';
+import { saveEntry } from '../app/diary.js';
 
 const occurredAt = '2026-07-05T10:20:30.040Z';
 const meal = { type: 'food', occurredAt, kcal: 204, protein: 9.1, carbs: 30, fat: 5, fibre: 0 };
@@ -18,6 +19,8 @@ test('the prompt shares only pending notes and preserves literal text', () => {
   assert.ok(prompt.includes(TIME_ZONE));
   for (const muscle of MUSCLES) assert.ok(prompt.includes(`"${muscle}"`));
   const example = prompt.split('\n').find(line => line.startsWith('{"entries"'));
+  assert.ok(prompt.includes('```json\n' + example + '\n```'));
+  assert.match(prompt, /Do not escape square brackets/);
   assert.deepEqual(parseReply(example)[0].events.map(e => e.type), ['food', 'exercise']);
 });
 
@@ -35,6 +38,32 @@ test('plain or chat-fenced replies can include mixed and empty event lists', () 
     assert.deepEqual(parseReply(text), entries);
   }
   assert.throws(() => parseReply(json + ' trailing text'));
+});
+
+test('chat formatting around array brackets can be repaired without changing values', () => {
+  const escaped = String.raw`{"entries":\[{"id":"one","events":\[{"type":"exercise","occurredAt":"2026-07-05T10:20:30.040Z","muscles":\["quadriceps","glutes"\]}\]}\]}`;
+  for (const text of [escaped, "  '  " + escaped + "  '\n", " ```json\n ' " + escaped + " ' \n``` "]) {
+    assert.equal(looksLikeReply(text), true);
+    assert.deepEqual(parseReply(text), [{ id: 'one', events: [workout] }]);
+  }
+  const id = 'a"b\\[test\\]';
+  assert.equal(parseReply(escaped.replace('"one"', JSON.stringify(id)))[0].id, id);
+  assert.throws(() => parseReply(escaped.replace('one', 'a\\[b')), /full JSON/);
+  assert.throws(() => parseReply(escaped.replace('glutes', 'unknown')), /entry 1/);
+});
+
+test('JSON containers and recognisable incomplete replies cannot be saved as notes', async () => {
+  for (const text of [
+    ' {} ', '[1, 2]', '{"other":true}', " ' [] ' ", '```json\n{}\n```',
+    '{"entries":', '```json\n{"entries":[', "'{\"entries\":\\[\\]}'",
+  ]) {
+    assert.equal(looksLikeReply(text), true, text);
+    await assert.rejects(saveEntry(text), /JSON reply/);
+  }
+  await assert.rejects(saveEntry(' \n\t '), /Empty diary note/);
+  for (const text of ['42', 'null', 'Lunch [2 apples]', '[gym] 3 sets', '10\n  reps', '{stretch}']) {
+    assert.equal(looksLikeReply(text), false, text);
+  }
 });
 
 test('malformed or ambiguous entries invalidate the entire reply', () => {

@@ -38,7 +38,8 @@
           <span id="pending"></span>
         </div>
         <form id="diary">
-          <textarea id="note" rows="2" required placeholder="Write about a meal or workout…"></textarea>
+          <textarea id="note" rows="2" required placeholder="Write a note or paste a JSON reply…"></textarea>
+          <p id="reply-hint" role="status" hidden>This looks like a JSON reply. Use Import instead.</p>
           <div class="actions">
             <button type="submit" id="save" disabled>Save</button>
             <button type="button" id="copy-pending" disabled>

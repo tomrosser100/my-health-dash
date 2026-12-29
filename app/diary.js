@@ -1,3 +1,5 @@
+import { looksLikeReply } from './exchange.js';
+
 function openDiary() {
   return new Promise((resolve, reject) => {
     const request = indexedDB.open('my-health-dash', 1);
@@ -33,7 +35,9 @@ export function loadEntries() {
 }
 
 export async function saveEntry(text) {
-  if (!text.trim()) throw new Error('Empty diary note');
+  text = text.trim();
+  if (!text) throw new Error('Empty diary note');
+  if (looksLikeReply(text)) throw new Error('Cannot save a JSON reply as a diary note.');
   const entry = {
     id: crypto.randomUUID(),
     createdAt: new Date().toISOString(),

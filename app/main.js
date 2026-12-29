@@ -1,12 +1,13 @@
 import { mountAnatomy, renderReadiness } from './anatomy.js';
 import { acceptEvents, loadEntries, saveEntry } from './diary.js';
-import { parseReply, pendingPrompt } from './exchange.js';
+import { looksLikeReply, parseReply, pendingPrompt } from './exchange.js';
 import { dailyNutrition } from './nutrition.js';
 import { hoursSinceTraining, trackingDate } from './time.js';
 import { renderDiary, renderNutrition } from './view.js';
 
 const anatomy = document.querySelector('#anatomy');
 const note = document.querySelector('#note');
+const replyHint = document.querySelector('#reply-hint');
 const save = document.querySelector('#save');
 const copy = document.querySelector('#copy-pending');
 const importButton = document.querySelector('#import');
@@ -39,9 +40,11 @@ export function setEntries(loaded) {
 }
 
 function updateButtons() {
-  save.disabled = busy || !note.value.trim();
+  const reply = looksLikeReply(note.value);
+  replyHint.hidden = !reply;
+  save.disabled = busy || !note.value.trim() || reply;
   copy.disabled = busy || !entries.some(entry => entry.events === null);
-  importButton.disabled = busy || !entries.length;
+  importButton.disabled = busy || (!entries.length && !reply);
   apply.disabled = busy;
 }
 
@@ -50,11 +53,14 @@ function setBusy(value) {
   updateButtons();
 }
 
-note.addEventListener('input', updateButtons);
+note.addEventListener('input', () => {
+  status.textContent = '';
+  updateButtons();
+});
 document.querySelector('#diary').addEventListener('submit', async event => {
   event.preventDefault();
   const text = note.value;
-  if (busy || !text.trim()) return;
+  if (busy || !text.trim() || looksLikeReply(text)) return;
   setBusy(true);
   status.textContent = 'Saving…';
   let loaded;
@@ -119,11 +125,12 @@ async function readClipboard() {
 
 async function importReply() {
   const draft = note.value;
+  const fromNote = !transfer.open && looksLikeReply(draft);
   setBusy(true);
   status.textContent = '';
   transferError.textContent = '';
   try {
-    const text = transfer.open ? transferText.value : await readClipboard();
+    const text = transfer.open ? transferText.value : fromNote ? draft : await readClipboard();
     if (!text.trim() && !transfer.open) {
       showTransfer();
       return;
@@ -132,6 +139,10 @@ async function importReply() {
     try {
       items = parseReply(text);
     } catch (error) {
+      if (fromNote) {
+        status.textContent = error.message;
+        return;
+      }
       if (!transfer.open) showTransfer();
       transferError.textContent = error.message;
       return;

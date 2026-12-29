@@ -185,6 +185,7 @@ dialog .actions { grid-template-columns: repeat(auto-fit, minmax(6rem, 1fr)); }
 #apply[hidden] { display: none; }
 #transfer-error:not(:empty) { color: #ffb4a9; margin-bottom: 0.875rem; }
 
+#reply-hint { margin-bottom: 0.75rem; color: var(--accent); }
 #status:not(:empty), #empty { margin-top: 0.875rem; color: var(--muted); }
 #notes { list-style: none; padding: 0; }
 #notes li { padding-top: var(--inset); }

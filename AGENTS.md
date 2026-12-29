@@ -58,15 +58,19 @@ while the design evolves. Everyday use will guide which conveniences are
 worth adding. Backups, migrations and support for old formats are out of
 scope for this experiment.
 
-1. Write a note in your own words and tap **Save**. Save any corrections
-   before copying the batch. Imported notes are final.
+1. Write a note in your own words and tap **Save**. The diary trims whitespace
+   at both ends and keeps spacing and line breaks inside the note. Save any
+   corrections before copying the batch. Imported notes are final.
 2. Tap **Copy pending** and paste into a fresh chat. The [prompt](app/exchange.js)
    includes all pending notes, their IDs and timestamps, and everything the
    chat needs to interpret them without prior conversation.
-3. Copy the full JSON reply. In the same browser, save any new draft
-   before tapping **Import**. If the import accepts at least one new note,
-   it clears the draft unless you edited it during import. Saved notes
-   stay in the diary. Only accepted events count towards the dashboard.
+3. Use **Copy code** on the reply. In the same browser, save any new draft
+   before tapping **Import**. You can also paste the reply into the diary
+   box first. JSON objects, arrays and recognisable incomplete replies
+   disable **Save** and take priority over the clipboard when you tap **Import**.
+   The box clears only if the import accepts at least one new note and you
+   haven't edited the text during import. Saved notes stay in the diary.
+   Only accepted events count towards the dashboard.
 
 If clipboard access is blocked, use the text box to copy or paste manually.
 
@@ -84,6 +88,10 @@ Each front or back SVG region uses a `data-muscle` value from `MUSCLES`.
 An entry has a stable string `id`, a `createdAt` timestamp, the original
 free-form `text` and `events`. Timestamps are ISO 8601 UTC strings as produced
 by `Date.toISOString()`. Pending entries have `events: null`.
+
+Since 2026-12-29, the importer accepts replies wrapped in single quotes or
+code fences and can undo Markdown escapes on array brackets outside strings.
+This accommodates chat formatting while keeping event validation intact.
 
 A reply has one `entries` array. Each item gives an existing `id` and its
 complete `events` array. For example, a single note can cover both kinds of
