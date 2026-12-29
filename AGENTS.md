@@ -8,9 +8,14 @@ There is no dependency installation or build step.
 ## Intended behaviour
 
 The design agreed on 2026-12-29 keeps disposable logs in the browser's
-IndexedDB without a backend or backup. The user can copy a self-contained
-prompt with pending entries to a fresh agent and paste its JSON reply back.
-Only accepted events contribute to the dashboard.
+IndexedDB without a backend or backup. Only accepted events contribute to
+the dashboard.
+
+Save each diary note, then tap **Copy pending** and paste straight into a
+fresh chat. This shares all pending notes, their IDs and timestamps with
+that chat. Copy the full JSON reply and tap **Import** in the same browser.
+If clipboard access is blocked, use the text box to copy or paste manually.
+Include corrections before copying the batch. Imported notes are final.
 
 [app/config.js](app/config.js) defines the shared vocabulary and defaults.
 Nutrition days change at `DAY_START_HOUR` in `TIME_ZONE`, including on clock

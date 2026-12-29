@@ -21,6 +21,13 @@ test('the prompt shares only pending notes and preserves literal text', () => {
   assert.deepEqual(parseReply(example)[0].events.map(e => e.type), ['food', 'exercise']);
 });
 
+test('the prompt orders corrections after earlier notes regardless of storage order', () => {
+  const original = { id: 'z', createdAt: occurredAt, text: 'Two apples' };
+  const correction = { id: 'a', createdAt: '2026-07-05T11:00:00.000Z', text: 'Actually just one' };
+  const prompt = pendingPrompt([{ ...correction, events: null }, { ...original, events: null }]);
+  assert.deepEqual(JSON.parse(prompt.split('\n').at(-1)), [original, correction]);
+});
+
 test('plain or chat-fenced replies can include mixed and empty event lists', () => {
   const entries = [mixed, { id: 'two', events: [] }];
   const json = JSON.stringify({ entries }, null, 2);
