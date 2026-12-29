@@ -18,6 +18,11 @@ function element(tag, text) {
   return node;
 }
 
+export function formatTotal(value) {
+  // Summing meals in storage order can leave 32.95 just below the rounding boundary.
+  return number.format(value.toPrecision(15));
+}
+
 export function renderNutrition(totals = {}) {
   const rows = Object.entries(DAILY_TARGETS).map(([key, target]) => {
     const current = totals[key] ?? 0;
@@ -28,7 +33,7 @@ export function renderNutrition(totals = {}) {
     bar.setAttribute('aria-hidden', 'true');
     row.append(
       element('span', labels[key]), bar,
-      element('strong', number.format(current)),
+      element('strong', formatTotal(current)),
       element('span', '/'),
       element('span', number.format(target)),
       element('span', key === 'kcal' ? 'kcal' : 'g'),

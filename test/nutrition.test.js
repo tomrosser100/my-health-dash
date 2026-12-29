@@ -1,8 +1,15 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { dailyNutrition } from '../app/nutrition.js';
+import { formatTotal } from '../app/view.js';
 
 const meal = { type: 'food', kcal: 750.25, protein: 38.125, carbs: 95, fat: 24, fibre: 6.5 };
+
+test('meal order does not change the displayed rounding of 32.95 g', () => {
+  assert.equal(formatTotal(24 + 0.4 + 1.95 + 6.6), '33');
+  assert.equal(formatTotal(6.6 + 1.95 + 0.4 + 24), '33');
+  assert.equal(formatTotal(32.949), '32.9');
+});
 
 test('only processed food contributes, with no rounding or capping before display', () => {
   const occurredAt = '2026-01-07T12:00:00.000Z';

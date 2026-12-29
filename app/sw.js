@@ -1,7 +1,7 @@
 // Bump the version for each release. Open tabs keep their complete old
 // version until they close and the new worker can activate.
 const prefix = `my-health-dash:${self.registration.scope}:`;
-const cacheName = prefix + '1';
+const cacheName = prefix + '2';
 const assets = [
   'index.html', 'styles.css', 'main.js', 'anatomy.js', 'config.js',
   'diary.js', 'exchange.js', 'nutrition.js', 'time.js', 'view.js',
