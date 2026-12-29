@@ -3,6 +3,7 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#121417">
     <title>My health dash</title>
     <link rel="stylesheet" href="./styles.css">
     <script type="module" src="./main.js"></script>
@@ -10,10 +11,57 @@
   <body>
     <main>
       <header>
-        <h1>My health dash</h1>
+        <h1>
+          <svg class="pulse" width="30" height="26" viewBox="0 0 30 26" aria-hidden="true">
+            <path d="M1 14h6L12 3l6 20 5-12 2 3h4"/>
+          </svg>
+          My health dash
+        </h1>
         <p id="date"></p>
       </header>
       <noscript>Enable JavaScript to use your dashboard.</noscript>
+      <section class="readiness">
+        <h2>Muscle readiness</h2>
+        <div id="anatomy" role="img" aria-label="Front and back muscle maps"></div>
+      </section>
+
+      <section>
+        <h2>Daily nutrition</h2>
+        <div id="nutrition"></div>
+      </section>
+
+      <section>
+        <div class="heading">
+          <h2><label for="note">Diary</label></h2>
+          <span id="pending"></span>
+        </div>
+        <form id="diary">
+          <textarea id="note" rows="2" required placeholder="Write about a meal or workout…"></textarea>
+          <div class="actions">
+            <button type="submit" id="save" disabled>Save</button>
+            <button type="button" id="copy-pending" disabled>
+              <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="8" y="8" width="12" height="13" rx="2"/>
+                <path d="M4 16V5a2 2 0 0 1 2-2h9"/>
+              </svg>
+              Copy pending
+            </button>
+            <button type="button" id="import" disabled>
+              <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 3v12m-5-5 5 5 5-5M3 15v4a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-4"/>
+              </svg>
+              Import
+            </button>
+          </div>
+        </form>
+        <p id="status" role="status"></p>
+      </section>
+
+      <section class="recent">
+        <h2>Recent notes</h2>
+        <p id="empty">No notes yet.</p>
+        <ol id="notes"></ol>
+      </section>
     </main>
   </body>
 </html>
