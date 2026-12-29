@@ -118,6 +118,7 @@ async function readClipboard() {
 }
 
 async function importReply() {
+  const draft = note.value;
   setBusy(true);
   status.textContent = '';
   transferError.textContent = '';
@@ -136,6 +137,7 @@ async function importReply() {
       return;
     }
     const { entries: loaded, accepted } = await acceptEvents(items);
+    if (accepted > 0 && note.value === draft) note.value = '';
     if (transfer.open) transfer.close();
     setEntries(loaded);
     const skipped = items.length - accepted;
