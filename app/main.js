@@ -1,5 +1,6 @@
 import { mountAnatomy, renderReadiness } from './anatomy.js';
-import { loadEntries, saveEntry } from './diary.js';
+import { acceptEvents, loadEntries, saveEntry } from './diary.js';
+import { parseReply, pendingPrompt } from './exchange.js';
 import { dailyNutrition } from './nutrition.js';
 import { hoursSinceTraining, trackingDate } from './time.js';
 import { renderDiary, renderNutrition } from './view.js';
@@ -7,6 +8,12 @@ import { renderDiary, renderNutrition } from './view.js';
 const anatomy = document.querySelector('#anatomy');
 const note = document.querySelector('#note');
 const save = document.querySelector('#save');
+const copy = document.querySelector('#copy-pending');
+const importButton = document.querySelector('#import');
+const transfer = document.querySelector('#transfer');
+const transferText = document.querySelector('#transfer-text');
+const transferError = document.querySelector('#transfer-error');
+const apply = document.querySelector('#apply');
 const status = document.querySelector('#status');
 const headingDate = new Intl.DateTimeFormat('en-GB', {
   timeZone: 'UTC',
@@ -14,7 +21,7 @@ const headingDate = new Intl.DateTimeFormat('en-GB', {
 });
 let entries = [];
 let timer;
-let saving = false;
+let busy = false;
 
 function refreshDashboard() {
   const now = Date.now();
@@ -26,21 +33,29 @@ function refreshDashboard() {
 
 export function setEntries(loaded) {
   entries = loaded;
+  updateButtons();
   renderDiary(entries);
   refreshDashboard();
 }
 
-function updateSaveButton() {
-  save.disabled = saving || !note.value.trim();
+function updateButtons() {
+  save.disabled = busy || !note.value.trim();
+  copy.disabled = busy || !entries.some(entry => entry.events === null);
+  importButton.disabled = busy || !entries.length;
+  apply.disabled = busy;
 }
 
-note.addEventListener('input', updateSaveButton);
+function setBusy(value) {
+  busy = value;
+  updateButtons();
+}
+
+note.addEventListener('input', updateButtons);
 document.querySelector('#diary').addEventListener('submit', async event => {
   event.preventDefault();
   const text = note.value;
-  if (saving || !text.trim()) return;
-  saving = true;
-  updateSaveButton();
+  if (busy || !text.trim()) return;
+  setBusy(true);
   status.textContent = 'Saving…';
   let loaded;
   try {
@@ -50,11 +65,95 @@ document.querySelector('#diary').addEventListener('submit', async event => {
     status.textContent = 'Could not save this note. Check browser storage and try again.';
     return;
   } finally {
-    saving = false;
-    updateSaveButton();
+    setBusy(false);
   }
   status.textContent = 'Saved on this device.';
   setEntries(loaded);
+});
+
+function showTransfer(prompt = '') {
+  document.querySelector('#transfer-label').textContent = prompt
+    ? 'Copy this prompt into your chat' : 'Paste the JSON reply';
+  document.querySelector('#close-transfer').textContent = prompt ? 'Done' : 'Cancel';
+  transferText.readOnly = Boolean(prompt);
+  apply.hidden = Boolean(prompt);
+  transferText.value = prompt;
+  transferError.textContent = '';
+  transfer.showModal();
+  transferText.select();
+  transferText.scrollTop = 0;
+}
+
+transfer.addEventListener('close', () => { transferText.value = ''; });
+copy.addEventListener('click', async () => {
+  setBusy(true);
+  status.textContent = '';
+  try {
+    // Another tab may already have imported some of these notes.
+    setEntries(await loadEntries());
+    const prompt = pendingPrompt(entries);
+    if (!prompt) {
+      status.textContent = 'No pending notes.';
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(prompt);
+      status.textContent = 'Copied. Paste into your chat, then copy the reply and tap Import.';
+    } catch {
+      showTransfer(prompt);
+    }
+  } catch {
+    status.textContent = 'Could not load notes. Check browser storage and try again.';
+  } finally {
+    setBusy(false);
+  }
+});
+
+async function readClipboard() {
+  try {
+    return await navigator.clipboard.readText();
+  } catch {
+    return '';
+  }
+}
+
+async function importReply() {
+  setBusy(true);
+  status.textContent = '';
+  transferError.textContent = '';
+  try {
+    const text = transfer.open ? transferText.value : await readClipboard();
+    if (!text.trim() && !transfer.open) {
+      showTransfer();
+      return;
+    }
+    let items;
+    try {
+      items = parseReply(text);
+    } catch (error) {
+      if (!transfer.open) showTransfer();
+      transferError.textContent = error.message;
+      return;
+    }
+    const { entries: loaded, accepted } = await acceptEvents(items);
+    if (transfer.open) transfer.close();
+    setEntries(loaded);
+    const skipped = items.length - accepted;
+    status.textContent = `Imported ${accepted} ${accepted === 1 ? 'note' : 'notes'}.`
+      + (skipped ? ` Skipped ${skipped} (already imported or unknown).` : '');
+  } catch {
+    const message = transfer.open ? transferError : status;
+    message.textContent = 'Could not import. Check browser storage and try again.';
+  } finally {
+    setBusy(false);
+  }
+}
+
+importButton.addEventListener('click', importReply);
+transfer.querySelector('form').addEventListener('submit', event => {
+  if (event.submitter !== apply) return;
+  event.preventDefault();
+  importReply();
 });
 
 function tick() {
@@ -66,7 +165,7 @@ function tick() {
 
 mountAnatomy(anatomy);
 renderDiary(entries);
-updateSaveButton();
+updateButtons();
 loadEntries().then(setEntries, () => {
   status.textContent = 'Could not load notes. Check browser storage and reload.';
 });

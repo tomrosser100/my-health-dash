@@ -63,5 +63,16 @@
         <ol id="notes"></ol>
       </section>
     </main>
+    <dialog id="transfer" aria-labelledby="transfer-label">
+      <form method="dialog">
+        <h2><label id="transfer-label" for="transfer-text"></label></h2>
+        <textarea id="transfer-text" rows="5" spellcheck="false" autofocus></textarea>
+        <p id="transfer-error" role="alert"></p>
+        <div class="actions">
+          <button id="close-transfer" type="submit" value="close"></button>
+          <button id="apply" type="submit">Import</button>
+        </div>
+      </form>
+    </dialog>
   </body>
 </html>
