@@ -1,12 +1,41 @@
-import { TIME_ZONE } from './config.js';
-import { mountAnatomy } from './anatomy.js';
+import { mountAnatomy, renderReadiness } from './anatomy.js';
+import { hoursSinceTraining, trackingDate } from './time.js';
 import { renderDiary, renderNutrition } from './view.js';
 
-document.querySelector('#date').textContent = new Intl.DateTimeFormat('en-GB', {
-  timeZone: TIME_ZONE,
+const anatomy = document.querySelector('#anatomy');
+const headingDate = new Intl.DateTimeFormat('en-GB', {
+  timeZone: 'UTC',
   weekday: 'short', day: 'numeric', month: 'short',
-}).format(new Date());
+});
+let entries = [];
+let timer;
 
-mountAnatomy(document.querySelector('#anatomy'));
-renderNutrition();
-renderDiary([]);
+function refreshDashboard() {
+  const now = Date.now();
+  const day = trackingDate(now);
+  document.querySelector('#date').textContent = headingDate.format(new Date(day));
+  renderReadiness(anatomy, hoursSinceTraining(entries, now));
+  renderNutrition();
+}
+
+export function setEntries(loaded) {
+  entries = loaded;
+  renderDiary(entries);
+  refreshDashboard();
+}
+
+function tick() {
+  clearTimeout(timer);
+  if (document.hidden) return;
+  timer = setTimeout(tick, 60_000 - Date.now() % 60_000);
+  refreshDashboard();
+}
+
+mountAnatomy(anatomy);
+renderDiary(entries);
+tick();
+document.addEventListener('visibilitychange', tick);
+document.addEventListener('resume', tick);
+window.addEventListener('pageshow', event => {
+  if (event.persisted) tick();
+});

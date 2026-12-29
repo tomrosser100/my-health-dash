@@ -1,3 +1,8 @@
+import { MUSCLES, RECOVERY_HOURS } from './config.js';
+
+const rest = 'var(--muscle-rest, #91969e)';
+const colours = ['#ed554d', '#ff962f', '#f7dd54', rest];
+
 // Coordinates run from the midline to the viewer's right. Mirror the whole
 // half so that every muscle stays addressable as a normal SVG path.
 const outline = `
@@ -126,7 +131,7 @@ function figure(view, muscles) {
     viewBox: '-145 0 290 640',
     'data-view': view,
     'aria-hidden': 'true',
-    fill: 'var(--muscle-rest, #91969e)',
+    fill: rest,
     stroke: '#1e2126',
     'stroke-width': 2,
     'stroke-linejoin': 'round',
@@ -152,4 +157,30 @@ function figure(view, muscles) {
 
 export function mountAnatomy(container) {
   container.replaceChildren(figure('front', front), figure('back', back));
+}
+
+function recoveryFill(hours) {
+  const position = hours / RECOVERY_HOURS * (colours.length - 1);
+  const index = Math.floor(position);
+  const percent = (position - index) * 100;
+  return `color-mix(in srgb, ${colours[index]}, ${colours[index + 1]} ${percent}%)`;
+}
+
+export function renderReadiness(container, hours) {
+  const fills = new Map();
+  const summary = [];
+  for (const muscle of MUSCLES) {
+    if (!hours.has(muscle)) continue;
+    const age = hours.get(muscle);
+    fills.set(muscle, recoveryFill(age));
+    const elapsed = age < 1 ? 'less than an hour' : `${Math.floor(age)} ${age < 2 ? 'hour' : 'hours'}`;
+    summary.push(`${muscle.replaceAll('_', ' ')} ${elapsed} ago`);
+  }
+  for (const path of container.querySelectorAll('[data-muscle]')) {
+    path.style.fill = fills.get(path.dataset.muscle) ?? '';
+  }
+  const description = summary.length
+    ? `Last trained ${summary.join(', ')}.`
+    : `No training recorded in the last ${RECOVERY_HOURS} hours.`;
+  container.setAttribute('aria-label', `Front and back muscle maps. ${description}`);
 }
