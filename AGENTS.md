@@ -27,12 +27,11 @@ erases the notes.
 Menu wording varies by version. See [Chromium's Android install options](https://github.com/chromium/chromium/blob/main/components/webapps/browser/android/android_webapps_strings.grd)
 (checked 2026-12-29).
 
-For GitHub Pages, a private personal repository needs GitHub Pro and the
-published site is public. If that is acceptable, use a Pages workflow that
-uploads only `app/` as its site artifact. Review those files first.
-See GitHub's [plan requirements](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages)
-and [publishing options](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site)
-(checked 2026-12-29).
+The [Pages workflow](.github/workflows/pages.yml) publishes the contents of
+`app/` on changes to the app or workflow on `main`. Keep **Settings → Pages →
+Source** set to **GitHub Actions**. To redeploy the current release, run
+**Publish dashboard to GitHub Pages** manually on `main` under **Actions**.
+Keep personal data out of the public repository.
 
 ## Release an update
 
