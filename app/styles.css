@@ -1,0 +1,23 @@
+body {
+  margin: 0;
+  background: #f5f7f6;
+  color: #172d28;
+  font: 1rem/1.5 system-ui, sans-serif;
+}
+
+main {
+  max-width: 42rem;
+  margin-inline: auto;
+  padding: 1.25rem 1rem;
+}
+
+h1 {
+  margin: 0;
+  font-size: 1.625rem;
+  line-height: 1.25;
+}
+
+#date {
+  margin: 0.25rem 0 0;
+  color: #47635b;
+}
