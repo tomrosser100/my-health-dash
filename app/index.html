@@ -65,7 +65,19 @@
         <p id="empty">No notes yet.</p>
         <ol id="notes"></ol>
       </section>
+
+      <button type="button" id="clear-diary" aria-haspopup="dialog" disabled>Clear diary data</button>
     </main>
+    <dialog id="clear-dialog" aria-labelledby="clear-title" aria-describedby="clear-warning">
+      <h2 id="clear-title">Clear all diary data?</h2>
+      <p id="clear-warning">This will permanently delete all pending and imported notes, nutrition history and exercise history. This cannot be undone.</p>
+      <p id="clear-error" role="alert"></p>
+      <form method="dialog" class="actions">
+        <button type="submit" id="cancel-clear" autofocus>Cancel</button>
+        <button type="button" id="confirm-clear">Delete all data</button>
+      </form>
+    </dialog>
+
     <dialog id="transfer" aria-labelledby="transfer-label">
       <form method="dialog">
         <h2><label id="transfer-label" for="transfer-text"></label></h2>

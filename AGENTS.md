@@ -74,6 +74,12 @@ scope for this experiment.
 
 If clipboard access is blocked, use the text box to copy or paste manually.
 
+To start over in this browser profile, tap **Clear diary data** below
+**Recent notes**, then **Delete all data**. This permanently removes all
+pending and imported notes and their nutrition and exercise history.
+Your unsaved draft stays in the box. The offline app and other site data
+stay in place. Tap **Cancel** or press Escape to keep the diary.
+
 [app/config.js](app/config.js) defines the shared vocabulary and provisional
 nutrition targets. Historical diet planning material is background only.
 Its recommendations need independent review before adoption.

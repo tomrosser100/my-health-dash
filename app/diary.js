@@ -34,6 +34,13 @@ export function loadEntries() {
   return accessEntries();
 }
 
+export function clearEntries() {
+  return accessEntries(store => {
+    store.clear();
+    return [];
+  });
+}
+
 export async function saveEntry(text) {
   text = text.trim();
   if (!text) throw new Error('Empty diary note');

@@ -1,5 +1,5 @@
 import { mountAnatomy, renderReadiness } from './anatomy.js';
-import { acceptEvents, loadEntries, saveEntry } from './diary.js';
+import { acceptEvents, clearEntries, loadEntries, saveEntry } from './diary.js';
 import { looksLikeReply, parseReply, pendingPrompt } from './exchange.js';
 import { dailyNutrition } from './nutrition.js';
 import { hoursSinceTraining, trackingDate } from './time.js';
@@ -15,6 +15,11 @@ const transfer = document.querySelector('#transfer');
 const transferText = document.querySelector('#transfer-text');
 const transferError = document.querySelector('#transfer-error');
 const apply = document.querySelector('#apply');
+const clearDiary = document.querySelector('#clear-diary');
+const clearDialog = document.querySelector('#clear-dialog');
+const clearError = document.querySelector('#clear-error');
+const cancelClear = document.querySelector('#cancel-clear');
+const confirmClear = document.querySelector('#confirm-clear');
 const status = document.querySelector('#status');
 const headingDate = new Intl.DateTimeFormat('en-GB', {
   timeZone: 'UTC',
@@ -46,6 +51,9 @@ function updateButtons() {
   copy.disabled = busy || !entries.some(entry => entry.events === null);
   importButton.disabled = busy || (!entries.length && !reply);
   apply.disabled = busy;
+  clearDiary.disabled = busy || !entries.length;
+  cancelClear.disabled = busy;
+  confirmClear.disabled = busy;
 }
 
 function setBusy(value) {
@@ -167,6 +175,36 @@ transfer.querySelector('form').addEventListener('submit', event => {
   if (event.submitter !== apply) return;
   event.preventDefault();
   importReply();
+});
+
+clearDiary.addEventListener('click', () => {
+  clearError.textContent = '';
+  clearDialog.showModal();
+});
+
+clearDialog.addEventListener('cancel', event => {
+  if (busy) event.preventDefault();
+});
+
+confirmClear.addEventListener('click', async () => {
+  if (!clearDialog.open || busy) return;
+  setBusy(true);
+  clearError.textContent = '';
+  let loaded;
+  try {
+    loaded = await clearEntries();
+  } catch {
+    clearError.textContent = 'Could not clear the diary. Check browser storage and try again.';
+  } finally {
+    setBusy(false);
+  }
+  if (!loaded) {
+    cancelClear.focus();
+    return;
+  }
+  clearDialog.close();
+  setEntries(loaded);
+  status.textContent = 'Diary data cleared.';
 });
 
 function tick() {

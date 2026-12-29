@@ -183,7 +183,20 @@ dialog {
 dialog::backdrop { background: #000a; }
 dialog .actions { grid-template-columns: repeat(auto-fit, minmax(6rem, 1fr)); }
 #apply[hidden] { display: none; }
-#transfer-error:not(:empty) { color: #ffb4a9; margin-bottom: 0.875rem; }
+#transfer-error:not(:empty), #clear-error:not(:empty) { color: #ffb4a9; margin-bottom: 0.875rem; }
+
+#clear-diary {
+  grid-column: 1 / -1;
+  justify-self: center;
+  padding-inline: 0.875rem;
+  background: transparent;
+  color: #e79c99;
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+#clear-warning { margin-block: 0.875rem; }
+#confirm-clear { background: #b43036; color: white; }
 
 #reply-hint { margin-bottom: 0.75rem; color: var(--accent); }
 #status:not(:empty), #empty { margin-top: 0.875rem; color: var(--muted); }
