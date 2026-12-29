@@ -1,6 +1,10 @@
 # My health dash
 
-An Android-first, single-page health dashboard. Serve the static shell from
+[Open the dashboard](https://tomrosser100.github.io/my-health-dash/) on Android.
+This is an experimental, single-page tool for personal use. The priority is
+to make training and nutrition easy to read at a glance on a phone.
+
+For local development, serve the static shell from
 the repository root with `python3 -m http.server 8000 --bind 127.0.0.1 --directory app`
 and open <http://127.0.0.1:8000/>. Run `node --test` from the root.
 There is no dependency installation or build step.
@@ -47,20 +51,32 @@ keeps the previous version available. Updates leave the diary in place.
 
 ## Intended behaviour
 
-The design agreed on 2026-12-29 keeps disposable logs in the browser's
-IndexedDB without a backend or backup. Only accepted events contribute to
-the dashboard.
+The design agreed on 2026-12-29 keeps the diary in the browser's IndexedDB.
+Manual copy and paste lets the user write naturally and choose when to
+share notes with a chat, without sync or a backend. The data is disposable
+while the design evolves. Everyday use will guide which conveniences are
+worth adding. Backups, migrations and support for old formats are out of
+scope for this experiment.
 
-Save each diary note, then tap **Copy pending** and paste straight into a
-fresh chat. This shares all pending notes, their IDs and timestamps with
-that chat. Copy the full JSON reply and tap **Import** in the same browser.
+1. Write a note in your own words and tap **Save**. Save any corrections
+   before copying the batch. Imported notes are final.
+2. Tap **Copy pending** and paste into a fresh chat. The [prompt](app/exchange.js)
+   includes all pending notes, their IDs and timestamps, and everything the
+   chat needs to interpret them without prior conversation.
+3. Copy the full JSON reply. In the same browser, save any new draft
+   before tapping **Import**. If the import accepts at least one new note,
+   it clears the draft unless you edited it during import. Saved notes
+   stay in the diary. Only accepted events count towards the dashboard.
+
 If clipboard access is blocked, use the text box to copy or paste manually.
-Include corrections before copying the batch. Imported notes are final.
 
-[app/config.js](app/config.js) defines the shared vocabulary and defaults.
+[app/config.js](app/config.js) defines the shared vocabulary and provisional
+nutrition targets. Historical diet planning material is background only.
+Its recommendations need independent review before adoption.
 Nutrition days change at `DAY_START_HOUR` in `TIME_ZONE`, including on clock
-change days. Muscle colours follow elapsed time since the last meaningful
-training, fading from red through orange and yellow to grey at `RECOVERY_HOURS`.
+change days. Muscle readiness is deliberately a simple guide to time since
+the last meaningful training, with no attempt to measure actual recovery.
+Colours fade from red through orange and yellow to grey at `RECOVERY_HOURS`.
 Each front or back SVG region uses a `data-muscle` value from `MUSCLES`.
 
 ## Entry and reply contract
