@@ -1,4 +1,5 @@
 import { mountAnatomy, renderReadiness } from './anatomy.js';
+import { dailyNutrition } from './nutrition.js';
 import { hoursSinceTraining, trackingDate } from './time.js';
 import { renderDiary, renderNutrition } from './view.js';
 
@@ -15,7 +16,7 @@ function refreshDashboard() {
   const day = trackingDate(now);
   document.querySelector('#date').textContent = headingDate.format(new Date(day));
   renderReadiness(anatomy, hoursSinceTraining(entries, now));
-  renderNutrition();
+  renderNutrition(dailyNutrition(entries, day));
 }
 
 export function setEntries(loaded) {
