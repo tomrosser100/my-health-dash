@@ -175,3 +175,9 @@ document.addEventListener('resume', tick);
 window.addEventListener('pageshow', event => {
   if (event.persisted) tick();
 });
+
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js').catch(error => {
+    console.warn('Could not register the offline dashboard.', error);
+  });
+}

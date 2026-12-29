@@ -5,6 +5,47 @@ the repository root with `python3 -m http.server 8000 --bind 127.0.0.1 --directo
 and open <http://127.0.0.1:8000/>. Run `node --test` from the root.
 There is no dependency installation or build step.
 
+## Host and install on Android
+
+Serve only the contents of `app/` on a trusted HTTPS host. Use a stable
+address ending in `/`, at the root or in a subdirectory. Keep the files
+together and serve missing files as 404s. The local command above is for
+testing on the same machine. A phone needs its own connection to the host.
+
+Choose a dedicated origin if possible. All pages on the same scheme, host
+and port can access the diary, even under different paths. Moving to a new
+origin or browser profile starts a separate diary. Clearing site data
+erases the notes.
+
+1. Open the HTTPS address in a regular Chrome tab on Android while online.
+2. In the three-dot menu look for **Install app**, **Install and create
+   shortcut** or **Add to Home screen**. Choose **Install** if prompted.
+3. Let the dashboard load, close its tabs and open the icon in airplane
+   mode to check offline access. You can save notes offline and use chat
+   when connected again.
+
+Menu wording varies by version. See [Chromium's Android install options](https://github.com/chromium/chromium/blob/main/components/webapps/browser/android/android_webapps_strings.grd)
+(checked 2026-12-29).
+
+For GitHub Pages, a private personal repository needs GitHub Pro and the
+published site is public. If that is acceptable, use a Pages workflow that
+uploads only `app/` as its site artifact. Review those files first.
+See GitHub's [plan requirements](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages)
+and [publishing options](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site)
+(checked 2026-12-29).
+
+## Release an update
+
+Keep the asset list in [app/sw.js](app/sw.js) current and increment the
+cache version for every release, including changes to configuration.
+Publish all files together, or upload `sw.js` last. During development,
+use **Bypass for network** in the browser's service worker tools to see
+edits while the old cache is active.
+
+To pick up an update, open the app online, allow the files to download,
+then close the app and all dashboard tabs and reopen it. A failed download
+keeps the previous version available. Updates leave the diary in place.
+
 ## Intended behaviour
 
 The design agreed on 2026-12-29 keeps disposable logs in the browser's
